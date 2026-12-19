@@ -1,0 +1,29 @@
+RBX CUSTOM PRINTS — RAZORPAY TEST SETUP
+
+Fill these fields in the project's .env file when you are ready.
+Leave the secrets out of this text file, chat, and Git.
+
+RAZORPAY_MODE=test
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+
+1. Sign in at https://dashboard.razorpay.com/ and switch to Test Mode.
+2. Open Account & Settings > API Keys. Use the test key ID (rzp_test_...)
+   and its matching key secret. If your account already uses a test key,
+   reuse its saved credentials to avoid disrupting another integration.
+3. Enable automatic capture for the test checkout.
+4. Open Account & Settings > Webhooks and create a Test Mode webhook.
+   Use your public HTTPS backend followed by /api/webhooks/razorpay.
+   Select payment.captured. Choose a separate webhook secret and put
+   that same value in RAZORPAY_WEBHOOK_SECRET. Razorpay cannot deliver
+   a webhook to localhost.
+5. Restart the backend after editing .env. If using a hosted backend,
+   configure the same server-side variables in its environment.
+6. Place an order with sample artwork using Razorpay's test payment method.
+   Verify the capture in Razorpay Test Mode, the artwork in the private
+   Supabase artwork bucket, and Payment confirmed on the tracking page.
+   Check the webhook delivery log and confirm a retry records one payment.
+
+API keys: https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/
+Webhooks: https://razorpay.com/docs/webhooks/setup-edit-payments/
