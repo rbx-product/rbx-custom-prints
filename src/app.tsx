@@ -3,7 +3,7 @@ import {Link,NavLink,Route,Routes,useLocation,useNavigate} from 'react-router-do
 import {ArrowRight,Menu,MessageCircle,Search,ShoppingBag,UserRound,X} from 'lucide-react'
 import {Button} from './button'
 import {Catalogue,FAQ,Home,PageTitle,ProductDetails} from './storefront'
-import {contactEmail,products,whatsAppUrl} from './data'
+import {contactEmail,pagesPreview,products,siteAsset,whatsAppUrl} from './data'
 import {useShop} from './store'
 
 const Studio=lazy(()=>import('./studio'))
@@ -24,10 +24,10 @@ function Header() {
   const count=cart.reduce((sum,item)=>sum+item.quantity,0)
   return <header className="site-header"><div className="shell nav-row">
     <Brand/>
-    <nav aria-label="Main navigation" className={'nav-links '+(menu?'open':'')}>{nav.map(([path,label])=><NavLink key={path} to={path} end={path==='/'} onClick={()=>{setSearch(false);setMenu(false)}}>{label}</NavLink>)}</nav>
+    <nav aria-label="Main navigation" className={'nav-links '+(menu?'open':'')}>{nav.filter(([path])=>!pagesPreview||path!='/bulk').map(([path,label])=><NavLink key={path} to={path} end={path==='/'} onClick={()=>{setSearch(false);setMenu(false)}}>{label}</NavLink>)}</nav>
     <div className="nav-icons">
       <button className="icon-button" aria-label={search?'Close search':'Search'} aria-expanded={search} onClick={()=>{setSearch(!search);setMenu(false)}}>{search?<X size={19}/>:<Search size={19}/>}</button>
-      <Link className="icon-button" aria-label="Account" to="/account" onClick={()=>{setMenu(false);setSearch(false)}}><UserRound size={19}/></Link>
+      {!pagesPreview&&<Link className="icon-button" aria-label="Account" to="/account" onClick={()=>{setMenu(false);setSearch(false)}}><UserRound size={19}/></Link>}
       <Link className="icon-button" aria-label={'Shopping bag, '+count+' items'} to="/cart" onClick={()=>{setMenu(false);setSearch(false)}}><ShoppingBag size={19}/>{count>0&&<span className="count">{count}</span>}</Link>
       <button className="icon-button menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} onClick={()=>{setMenu(!menu);setSearch(false)}}>{menu?<X size={21}/>:<Menu size={21}/>}</button>
     </div>
@@ -37,8 +37,8 @@ function Footer() {
   const message=whatsAppUrl('Hi RBX, I have a question about custom printing.')
   return <footer className="footer"><div className="shell"><div className="footer-grid">
     <div><Brand/><p>Custom apparel and DTF printing<br/>Tamil Nadu, India</p></div>
-    <div><h3>Shop</h3><Link to="/shop">All garments</Link><Link to="/studio">Design studio</Link><Link to="/bulk">Bulk orders</Link><Link to="/size-guide">Size guide</Link></div>
-    <div><h3>Support</h3><Link to="/about">About RBX</Link><Link to="/contact">Contact us</Link><Link to="/faq">FAQs</Link><Link to="/track">Track an order</Link>{message&&<a href={message} target="_blank" rel="noreferrer">WhatsApp</a>}</div>
+    <div><h3>Shop</h3><Link to="/shop">All garments</Link><Link to="/studio">Design studio</Link>{!pagesPreview&&<Link to="/bulk">Bulk orders</Link>}<Link to="/size-guide">Size guide</Link></div>
+    <div><h3>Support</h3><Link to="/about">About RBX</Link>{!pagesPreview&&<Link to="/contact">Contact us</Link>}<Link to="/faq">FAQs</Link>{!pagesPreview&&<Link to="/track">Track an order</Link>}{message&&<a href={message} target="_blank" rel="noreferrer">WhatsApp</a>}</div>
     <div><h3>Information</h3>{policies.map(([key,label])=><Link to={'/policies/'+key} key={key}>{label}</Link>)}</div>
   </div><div className="footer-base"><span>© {new Date().getFullYear()} RBX Custom Prints</span><span>Custom printed in Tamil Nadu</span></div></div></footer>
 }
@@ -75,7 +75,7 @@ function RouteMeta() {
       const script=document.createElement('script')
       script.type='application/ld+json'
       script.dataset.product='true'
-      script.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:product.name,description:product.description,image:location.origin+'/images/'+product.image+'.webp',offers:{'@type':'Offer',price:product.price,priceCurrency:'INR',availability:'https://schema.org/'+(product.stock?'InStock':'OutOfStock')}})
+      script.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:product.name,description:product.description,image:location.origin+siteAsset('images/'+product.image+'.webp'),offers:{'@type':'Offer',price:product.price,priceCurrency:'INR',availability:'https://schema.org/'+(product.stock?'InStock':'OutOfStock')}})
       document.head.append(script)
     }
     window.scrollTo(0,0)
@@ -84,11 +84,12 @@ function RouteMeta() {
 }
 export function App() {
   const shop=useShop()
-  return <><a className="skip-link" href="#main">Skip to content</a><RouteMeta/><Header/><main id="main"><Suspense fallback={<div className="shell section" role="status">Loading…</div>}><Routes>
+  const previewNotice=<section className="shell section"><PageTitle label="WEBSITE PREVIEW" title="Available on the full store">This preview supports browsing garments, creating designs and exporting artwork.</PageTitle><Button asChild><Link to="/studio">Open design studio <ArrowRight size={16}/></Link></Button></section>
+  return <><a className="skip-link" href="#main" onClick={event=>{event.preventDefault();document.getElementById('main')?.focus()}}>Skip to content</a><RouteMeta/><Header/>{pagesPreview&&<p className="preview-banner">Website preview · Create and export designs. Online ordering is unavailable here.</p>}<main id="main" tabIndex={-1}><Suspense fallback={<div className="shell section" role="status">Loading…</div>}><Routes>
     <Route path="/" element={<Home/>}/><Route path="/shop" element={<Catalogue/>}/><Route path="/products/:id" element={<ProductDetails/>}/><Route path="/studio" element={<Studio/>}/>
-    {['cart','checkout','bulk','designs','track'].map(page=><Route key={page} path={'/'+page} element={<Commerce page={page}/>}/>)}
-    {['account','login','register','orders','admin'].map(page=><Route key={page} path={'/'+page} element={<Account page={page}/>}/>)}
-    {['about','contact','faq','size-guide'].map(page=><Route key={page} path={'/'+page} element={<Info page={page}/>}/>)}
+    {['cart','checkout','bulk','designs','track'].map(page=><Route key={page} path={'/'+page} element={pagesPreview&&!['cart','designs'].includes(page)?previewNotice:<Commerce page={page}/>}/>)}
+    {['account','login','register','orders','admin'].map(page=><Route key={page} path={'/'+page} element={pagesPreview?previewNotice:<Account page={page}/>}/>)}
+    {['about','contact','faq','size-guide'].map(page=><Route key={page} path={'/'+page} element={pagesPreview&&page==='contact'?previewNotice:<Info page={page}/>}/>)}
     {policies.map(([page])=><Route key={page} path={'/policies/'+page} element={<Info page={page}/>}/>)}
     <Route path="*" element={<Missing/>}/>
   </Routes></Suspense></main><Footer/>{shop.notice&&<div className="toast" role="status">{shop.notice}</div>}</>

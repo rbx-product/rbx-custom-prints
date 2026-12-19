@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {Link,useSearchParams,useParams} from 'react-router-dom'
 import {ArrowRight, ArrowUpRight, Check, ChevronDown, ImagePlus, Layers3, PackageCheck, PenTool, Printer, Shirt, Truck, Users} from 'lucide-react'
 import {money,colours,areas} from '../shared/pricing.js'
-import {products,type Product,type Colour} from './data'
+import {pagesPreview,products,siteAsset,type Product,type Colour} from './data'
 import {Button} from './button'
 
 export function Eyebrow({children}:{children:React.ReactNode}) {
@@ -11,7 +11,7 @@ export function Eyebrow({children}:{children:React.ReactNode}) {
 export function ProductCard({product}:{product:Product}) {
   return <article className="product-card">
     <Link className={'product-photo '+product.image} to={'/products/'+product.id} aria-label={'View '+product.name}>
-      <img src={'/images/'+product.image+'.webp'} alt={product.name} loading="lazy" width="560" height="410"/>
+      <img src={siteAsset('images/'+product.image+'.webp')} alt={product.name} loading="lazy" width="560" height="410"/>
       <span>{product.gsm} GSM</span><ArrowUpRight size={18} className="product-arrow"/>
     </Link>
     <div className="product-line"><Link to={'/products/'+product.id}>{product.name}</Link><span>{money(product.price)}</span></div>
@@ -26,7 +26,7 @@ const steps = [
 export function Home() {
   return <>
     <section className="hero">
-      <img className="hero-photo" src="/images/hero.webp" alt="Oversized charcoal T-shirt with an original tiger back print" fetchPriority="high" />
+      <img className="hero-photo" src={siteAsset('images/hero.webp')} alt="Oversized charcoal T-shirt with an original tiger back print" fetchPriority="high" />
       <div className="hero-shade"/>
       <div className="shell hero-content"><Eyebrow>CUSTOM APPAREL · TAMIL NADU</Eyebrow>
         <h1>YOUR DESIGN.<br/><em>YOUR RULES.</em></h1>
@@ -42,7 +42,7 @@ export function Home() {
       <div className="product-grid">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div>
     </section>
     <section className="process"><div className="shell section"><Eyebrow>HOW IT WORKS</Eyebrow><h2>From idea to print.</h2><div className="step-grid">{steps.map(({icon:Icon,title,text},i)=><article key={title}><span className="step-no">0{i+1}</span><Icon size={24}/><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
-    <section className="section shell"><div className="bulk-banner"><div><Eyebrow>TEAMS, COLLEGES & BUSINESSES</Eyebrow><h2>Outfit the whole crew.</h2><p>Get a quote for event merchandise, uniforms or team apparel.</p></div><Button asChild><Link to="/bulk">Request a bulk quote <ArrowRight size={17}/></Link></Button></div></section>
+    {!pagesPreview&&<section className="section shell"><div className="bulk-banner"><div><Eyebrow>TEAMS, COLLEGES & BUSINESSES</Eyebrow><h2>Outfit the whole crew.</h2><p>Get a quote for event merchandise, uniforms or team apparel.</p></div><Button asChild><Link to="/bulk">Request a bulk quote <ArrowRight size={17}/></Link></Button></div></section>}
     <section className="shell section faq-home"><div><Eyebrow>GOOD TO KNOW</Eyebrow><h2>Common questions.</h2></div><FAQ/></section>
   </>
 }
@@ -81,7 +81,7 @@ export function ProductDetails() {
   const product=products.find(p=>p.id===id)
   if (!product) return <section className="shell section"><PageTitle label="GARMENTS" title="Garment unavailable"/><Link to="/shop">Browse garments <ArrowRight size={16}/></Link></section>
   return <section className="shell section"><Link className="back-link" to="/shop">← All garments</Link><div className="detail-grid">
-    <img src={'/images/'+product.image+'.webp'} alt={product.name}/>
+    <img src={siteAsset('images/'+product.image+'.webp')} alt={product.name}/>
     <div><PageTitle label={product.category.toUpperCase()} title={product.name}>{product.description}</PageTitle>
       <strong className="price">{money(product.price)}</strong><p className="muted">Base price · printing calculated in the studio</p>
       <dl className="product-spec"><dt>Fabric</dt><dd>{product.fabric} · {product.gsm} GSM</dd><dt>Colours</dt><dd>{product.colours.map(c=>colours[c as Colour].name).join(', ')}</dd><dt>Sizes</dt><dd>{product.sizes.join(', ')} · <Link className="accent" to="/size-guide">Size guide</Link></dd><dt>Print areas</dt><dd>{product.areas.map(a=>areas[a as keyof typeof areas].name).join(', ')} {product.back && '· front and back'}</dd><dt>Availability</dt><dd><Check size={15}/> {product.stock?'In stock':'Out of stock'}</dd></dl>

@@ -1,6 +1,9 @@
 import seed from '../shared/catalogue.json'
 import { colours, areas } from '../shared/pricing.js'
 
+export const pagesPreview=import.meta.env.MODE==='pages'
+export const siteAsset=(path:string)=>import.meta.env.BASE_URL+path
+
 export type Product = typeof seed[number]
 export type Colour = keyof typeof colours
 export type Area = keyof typeof areas
@@ -76,11 +79,11 @@ export async function writeStore<T>(key: string, value:T) {
     transaction.onabort = () => {db.close();reject(transaction.error)}
   })
 }
-let whatsapp = String(import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g,'')
+let whatsapp = pagesPreview?'':String(import.meta.env.VITE_WHATSAPP_NUMBER ?? '').replace(/\D/g,'')
 export function configureWhatsApp(number?:string) {
   if(!whatsapp && number && /^\d{8,15}$/.test(number))whatsapp=number
 }
-export const contactEmail = String(import.meta.env.VITE_CONTACT_EMAIL ?? '')
+export const contactEmail = pagesPreview?'':String(import.meta.env.VITE_CONTACT_EMAIL ?? '')
 export function whatsAppUrl(message: string) {
   return whatsapp ? 'https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(message) : null
 }

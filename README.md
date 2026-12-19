@@ -52,6 +52,8 @@ The six [garment mockups](public/images) named `mock-{oversized,polo,jersey}-{fr
 
 ## Deploy and verify
 
+The [GitHub Pages preview](https://rbx-product.github.io/rbx-custom-prints/) runs the catalogue and design studio with sample data. The Pages build uses local drafts and artwork exports. Customer accounts, enquiries, payments and order tracking are available through the full-store deployment.
+
 Build with the public environment values, then run `npm start` on a Node host with HTTPS and a persistent Supabase project. Express serves the production SPA and API together. Set `PUBLIC_SITE_URL` for the sitemap. If deploying the frontend independently, serve `dist` with SPA fallback, set `VITE_API_URL` to the API origin, and configure `FRONTEND_ORIGIN` on Express. Keep secret keys and webhook values on the backend.
 
 Before enabling live payment, verify in Razorpay test mode that checkout, a captured webhook, and a repeated webhook produce one confirmed payment. Review private file access, administrator roles, delivery quotes, tax configuration, and the store policies. Saved drafts and bags are stored on the current device. The stock value is used to validate quotes, with inventory reservation and reconciliation still pending. Live refunds and outbound status emails still require implementation.

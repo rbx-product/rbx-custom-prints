@@ -2,14 +2,14 @@ import {useEffect,useState,type FormEvent} from 'react'
 import {Link,useLocation,useNavigate,useSearchParams} from 'react-router-dom'
 import {ArrowRight,MessageCircle,Package,Trash2} from 'lucide-react'
 import {money,quoteOrder,colours,areas} from '../shared/pricing.js'
-import {download,hasPrint,lineFor,productFor,products,statuses,whatsAppUrl,type Design,type Side} from './data'
+import {download,hasPrint,lineFor,pagesPreview,productFor,products,siteAsset,statuses,whatsAppUrl,type Design,type Side} from './data'
 import {Button} from './button'
 import {PageTitle} from './storefront'
 import {useShop} from './store'
 import {api,dateLabel,post,type StoreOrder} from './api'
 
 function Preview({design}:{design:Design}) {
-  const [src,setSrc]=useState('/images/'+productFor(design.productId).image+'.webp')
+  const [src,setSrc]=useState(siteAsset('images/'+productFor(design.productId).image+'.webp'))
   useEffect(()=>{
     let active=true
     import('./artwork').then(({renderArtwork})=>renderArtwork(design,hasPrint(design,'front')?'front':'back',true)).then(value=>{if(active)setSrc(value)}).catch(()=>{})
@@ -56,7 +56,7 @@ function Bag() {
         <label className="field bag-quantity">Qty<input type="number" min={1} max={productFor(item.productId).stock} value={item.quantity} onChange={e=>{const quantity=Math.max(1,Math.min(productFor(item.productId).stock,Math.floor(e.target.valueAsNumber||1)));void shop.changeCart(items=>items.map(i=>i.id===item.id?{...i,quantity}:i)).catch(err=>setError(err.message))}}/></label>
         <button className="icon-button" aria-label="Remove item" onClick={()=>shop.changeCart(items=>items.filter(i=>i.id!==item.id)).catch(err=>setError(err.message))}><Trash2 size={17}/></button>
       </article>)}
-    </div><aside className="panel stack"><h2>Order summary</h2><PriceBlock cart={shop.cart}/><Button asChild><Link to="/checkout">Continue to checkout <ArrowRight size={17}/></Link></Button><Button variant="outline" disabled={busy} onClick={exportBag}>Download design package</Button>
+    </div><aside className="panel stack"><h2>Order summary</h2><PriceBlock cart={shop.cart}/>{pagesPreview?<p>Preview only. Your bag is saved on this device.</p>:<Button asChild><Link to="/checkout">Continue to checkout <ArrowRight size={17}/></Link></Button>}<Button variant="outline" disabled={busy} onClick={exportBag}>Download design package</Button>
       {message&&<Button variant="outline" asChild><a href={message} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Order on WhatsApp</a></Button>}{message&&<p>Attach the downloaded package when you message RBX.</p>}{error&&<p className="error" role="alert">{error}</p>}</aside></div>}
   </section>
 }

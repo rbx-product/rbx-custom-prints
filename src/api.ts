@@ -1,10 +1,10 @@
 import {createClient} from '@supabase/supabase-js'
-import {configureWhatsApp,products} from './data'
+import {configureWhatsApp,pagesPreview,products} from './data'
 import {defaultRules} from '../shared/pricing.js'
 
 const url=import.meta.env.VITE_SUPABASE_URL
 const anon=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const auth=url && anon ? createClient(url,anon) : null
+export const auth=!pagesPreview && url && anon ? createClient(url,anon) : null
 const apiRoot=(import.meta.env.VITE_API_URL ?? '').replace(/\/$/,'')
 export async function api<T>(path:string, options:RequestInit={}):Promise<T> {
   const token=(await auth?.auth.getSession())?.data.session?.access_token
@@ -21,6 +21,7 @@ export type StoreOrder={id:string,status:number,paid:boolean,total:number,create
 export const dateLabel=(date:string)=>new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(date))
 
 export async function hydrateCatalogue() {
+  if(pagesPreview)return
   try {
     const result=await api<{products:typeof products;rules:typeof defaultRules;whatsapp?:string}>('/catalogue',{signal:AbortSignal.timeout(2200)})
     products.splice(0,products.length,...result.products)

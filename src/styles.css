@@ -3,6 +3,7 @@
 :root{font-family:Inter,Arial,sans-serif;color:#f3f1ed;background:#101010;font-synthesis:none;--accent:#ff6a37;--muted:#a3a19e;--line:#292929;--surface:#191919;--heading:"Barlow Condensed","Arial Narrow",Impact,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px}
+.preview-banner{background:#27211e;color:#eec6b7;text-align:center;font-size:12px;padding:8px 12px}
 a{color:inherit;text-decoration:none}
 button,select,summary{cursor:pointer}
 button:disabled{opacity:.44;cursor:not-allowed}

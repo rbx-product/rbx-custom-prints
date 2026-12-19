@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter,HashRouter } from 'react-router-dom'
 import { App } from './app'
 import { ShopProvider } from './store'
 import './styles.css'
@@ -15,10 +15,14 @@ import '@fontsource/barlow-condensed/latin-900.css'
 import '@fontsource/noto-sans-tamil/tamil-400.css'
 import '@fontsource/noto-sans-tamil/tamil-700.css'
 import {hydrateCatalogue} from './api'
+import {pagesPreview,siteAsset} from './data'
 
+const Router=pagesPreview?HashRouter:BrowserRouter
 hydrateCatalogue().finally(() => createRoot(document.getElementById('root')!).render(
-  <StrictMode><BrowserRouter><ShopProvider><App/></ShopProvider></BrowserRouter></StrictMode>
+  <StrictMode><Router><ShopProvider><App/></ShopProvider></Router></StrictMode>
 ))
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.error))
+  const register=()=>navigator.serviceWorker.register(siteAsset('sw.js')).catch(console.error)
+  if(document.readyState==='complete')void register()
+  else window.addEventListener('load',register,{once:true})
 }

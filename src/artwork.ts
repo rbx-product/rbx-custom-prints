@@ -2,12 +2,12 @@ import Konva from 'konva'
 import DOMPurify from 'dompurify'
 import {areas,colours} from '../shared/pricing.js'
 import {printBox} from '../shared/geometry.js'
-import {type Design,type Layer,type Side} from './data'
+import {siteAsset,type Design,type Layer,type Side} from './data'
 
 export const stageWidth=520
 export const stageHeight=416
 export const mockRect={x:66,y:17,width:388,height:380}
-export const shirtSrc=(side:Side)=>'/images/mock-'+side+'.webp'
+export const shirtSrc=(side:Side)=>siteAsset('images/mock-'+side+'.webp')
 export const fonts=['Inter','Barlow Condensed','Noto Sans Tamil','Georgia','Courier New']
 
 export function textProps(layer:Layer) {
@@ -56,7 +56,7 @@ function withPrintDensity(source:string,dpi:number) {
 }
 export async function tintedShirt(side:Side, colour:Design['colour'], productId:string) {
   const item=productId==='pique-polo'?'polo':productId==='sport-jersey'?'jersey':productId==='oversized-tee'?'oversized':''
-  const src = item ? '/images/mock-'+item+'-'+side+'.webp' : shirtSrc(side)
+  const src = item ? siteAsset('images/mock-'+item+'-'+side+'.webp') : shirtSrc(side)
   const shirt=await loadImage(src).catch(()=>loadImage(shirtSrc(side)))
   const canvas=document.createElement('canvas')
   canvas.width=shirt.width
